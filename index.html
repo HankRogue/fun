@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fun Demos — 哈基米小站</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: #0B0B10;
+    color: #F4F4F5;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  .wrap { max-width: 680px; width: 100%; }
+  h1 { font-size: 28px; margin-bottom: 8px; }
+  .sub { color: #A1A1AA; font-size: 14px; margin-bottom: 28px; }
+  .grid { display: grid; gap: 16px; }
+  .card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: #14141C;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 16px;
+    padding: 22px 24px;
+    transition: transform 0.15s, border-color 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.28); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .tag.warm { background: rgba(232, 122, 82, 0.18); color: #FF9E7D; }
+  .tag.pink { background: rgba(255, 123, 137, 0.18); color: #FDA4AF; }
+  .card h2 { font-size: 19px; margin-bottom: 6px; }
+  .card p { font-size: 13px; color: #A1A1AA; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>✨ 哈基米实验小站</h1>
+    <p class="sub">两个“开头看似正常、往下滑逐渐不对劲”的交互式单页 Demo（建议深夜戴耳机体验）。</p>
+    <div class="grid">
+      <a class="card" href="./anmiandeng/">
+        <span class="tag warm">智能家居 · 心理恐怖</span>
+        <h2>安眠灯 LuminaRest</h2>
+        <p>懂你呼吸的智能助眠伴侣——越往下滑，它离你的枕头越近。</p>
+      </a>
+      <a class="card" href="./pet/">
+        <span class="tag pink">云端宠物 · 病娇小猫</span>
+        <h2>呼噜小窝 PurrNest</h2>
+        <p>永远不会离开的电子小猫“奶糖”——主人，你刚才是不是想关掉网页？</p>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

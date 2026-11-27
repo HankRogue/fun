@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>呼噜小窝 PurrNest — 永远陪着你的云端小猫</title>
+<style>
+  :root {
+    --d: 0;
+    --bg: #FFF9F5;
+    --fg: #2B211E;
+    --muted: #7A6963;
+    --card: #FFFFFF;
+    --line: rgba(43, 33, 30, 0.10);
+    --accent: #FF7B89;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --serif: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    line-height: 1.65;
+    overflow-x: hidden;
+    transition: background-color 0.25s linear, color 0.25s linear;
+  }
+
+  .vignette {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    opacity: calc(max(0, (var(--d) - 0.35) * 1.4));
+    background: radial-gradient(circle at 50% 45%, transparent 30%, rgba(5, 0, 8, 0.9) 100%);
+  }
+
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+  section { position: relative; z-index: 2; }
+
+  /* 顶部导航 */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav .wrap {
+    height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 19px;
+  }
+  .paw-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .nav ul {
+    display: flex;
+    gap: 26px;
+    list-style: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .nav ul a:hover { color: var(--fg); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 11px 22px;
+    border-radius: 999px;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.15s, background-color 0.3s;
+    box-shadow: 0 8px 20px -8px var(--accent);
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.ghost {
+    background: transparent;
+    color: var(--fg);
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+  @media (max-width: 760px) { .nav ul { display: none; } }
+
+  /* HERO */
+  .hero { padding: 140px 0 88px; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 44px;
+    align-items: center;
+  }
+  @media (max-width: 840px) { .hero-grid { grid-template-columns: 1fr; } }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 14px 5px 6px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .pill b {
+    background: var(--accent);
+    color: #fff;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+  h1 {
+    font-size: clamp(34px, 5vw, 54px);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    margin: 20px 0 18px;
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { font-size: 17px; color: var(--muted); max-width: 520px; }
+  .ctas { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+  .tiny { font-size: 12px; color: var(--muted); margin-top: 14px; }
+
+  /* 可爱小猫交互卡片 */
+  .kitty-box {
+    aspect-ratio: 1 / 1;
+    border-radius: 32px;
+    background: radial-gradient(circle at 30% 25%, #FFE8EC, #FFD4DC 55%, #F8E5EA);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+  }
+  .kitty-face {
+    width: 150px;
+    height: 130px;
+    background: #FFFFFF;
+    border-radius: 50% 50% 45% 45%;
+    position: relative;
+    box-shadow: 0 20px 45px -15px rgba(255, 123, 137, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .kitty-ear {
+    position: absolute;
+    top: -22px;
+    width: 44px;
+    height: 44px;
+    background: #FFFFFF;
+    border-radius: 10px 40px 10px 10px;
+    transform: rotate(15deg);
+  }
+  .kitty-ear.left { left: 14px; transform: rotate(-15deg); border-radius: 40px 10px 10px 10px; }
+  .kitty-ear.right { right: 14px; }
+  .kitty-eyes { display: flex; gap: 38px; margin-top: 12px; z-index: 2; }
+  .k-eye {
+    width: 16px; height: 18px;
+    background: #2B211E;
+    border-radius: 50%;
+    position: relative;
+  }
+  .k-eye::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 4px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .kitty-mouth {
+    margin-top: 8px;
+    font-size: 16px;
+    color: #FF7B89;
+    font-weight: 800;
+    z-index: 2;
+  }
+  .kitty-bubble {
+    margin-top: 22px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #7A4B52;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+
+  /* 通用区块 */
+  .sec { padding: 86px 0; border-top: 1px solid var(--line); }
+  .sec-head { max-width: 640px; margin-bottom: 42px; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-size: clamp(26px, 3.6vw, 38px);
+    line-height: 1.22;
+    margin-bottom: 12px;
+  }
+  .sec-head p { color: var(--muted); font-size: 16px; }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 820px) { .grid-3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 26px;
+  }
+  .card h3 { font-size: 18px; margin-bottom: 8px; }
+  .card p { font-size: 14px; color: var(--muted); }
+  .stat-num {
+    font-size: 34px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+  .footnote {
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  /* 猫窝实时画面 */
+  .catcam {
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+  @media (max-width: 820px) { .catcam { grid-template-columns: 1fr; } }
+  .cam-screen {
+    min-height: 280px;
+    background: #1A1316;
+    color: #F3E8EE;
+    padding: 20px;
+    font-family: var(--mono);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .cam-top, .cam-bottom {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    z-index: 2;
+  }
+  .cam-center {
+    text-align: center;
+    font-size: 15px;
+    color: #FDA4AF;
+    z-index: 2;
+    padding: 20px 0;
+  }
+  .cam-info { padding: 28px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .diary {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.75;
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  .review-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  /* 终局双瞳 */
+  .abyss {
+    padding: 120px 0 140px;
+    text-align: center;
+    border-top: 1px solid var(--line);
+  }
+  .cat-eyes-pair {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin-bottom: 36px;
+  }
+  .glow-eye {
+    width: 86px;
+    height: 62px;
+    border-radius: 50% / 55%;
+    background: radial-gradient(circle, #FDE047 18%, #DC2626 78%, #450A0A 100%);
+    box-shadow: 0 0 42px rgba(245, 158, 11, 0.45);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .slit-pupil {
+    width: 14px;
+    height: 46px;
+    background: #050205;
+    border-radius: 50%;
+    transition: transform 0.08s linear;
+  }
+  .abyss h2 {
+    font-family: var(--serif);
+    font-size: clamp(26px, 4.2vw, 44px);
+    margin-bottom: 16px;
+  }
+  .abyss p {
+    max-width: 520px;
+    margin: 0 auto 30px;
+    color: var(--muted);
+    font-family: var(--serif);
+    font-size: 17px;
+  }
+  .toast {
+    margin-top: 20px;
+    min-height: 24px;
+    font-family: var(--serif);
+    font-size: 15px;
+    color: #FCA5A5;
+  }
+</style>
+</head>
+<body>
+  <div class="vignette"></div>
+
+  <nav class="nav">
+    <div class="wrap">
+      <a href="#top" class="logo">
+        <span class="paw-dot"></span>
+        <span id="navBrand">呼噜小窝 PurrNest</span>
+      </a>
+      <ul>
+        <li><a href="#features" id="nav1">小猫档案</a></li>
+        <li><a href="#catcam" id="nav2">猫窝实况</a></li>
+        <li><a href="#reviews" id="nav3">铲屎官日记</a></li>
+      </ul>
+      <a href="#abyss" class="btn" id="navCta">领养一只</a>
+    </div>
+  </nav>
+
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="pill"><b>云端领养</b> <span id="heroPill">24 小时黏人电子小猫</span></span>
+        <h1 id="heroTitle">带一只<em>永远不离开</em>的小猫回家</h1>
+        <p class="lead">
+          不用铲屎、不会拆家、也不会生病。只要打开呼噜小窝，这只叫“奶糖”的三花猫就会记住你的声音、你的作息，永远陪在你的屏幕里。
+        </p>
+        <div class="ctas">
+          <a href="#catcam" class="btn">看看它在干嘛</a>
+          <a href="#reviews" class="btn ghost">看看别的铲屎官</a>
+        </div>
+        <p class="tiny">已有 18,400 位主人完成灵魂绑定 · 支持 0 点后自动报时</p>
+      </div>
+      <div class="kitty-box" id="kittyBox" title="点我摸摸小猫">
+        <div class="kitty-face">
+          <div class="kitty-ear left"></div>
+          <div class="kitty-ear right"></div>
+          <div class="kitty-eyes">
+            <div class="k-eye"></div>
+            <div class="k-eye"></div>
+          </div>
+          <div class="kitty-mouth" id="kittyMouth">ω</div>
+        </div>
+        <div class="kitty-bubble" id="kittyBubble">喵～点我可以摸头哦！</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">COMPANIONSHIP</div>
+        <h2>比真实猫咪更懂你，也更粘你</h2>
+        <p>它不需要猫粮，只需要你每天多看它几眼。</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="stat-num" id="stat1">99.8%</div>
+          <h3>呼噜治愈率</h3>
+          <p>模拟 26Hz 低频猫呼噜，放在枕边听一会儿，很快就能沉沉睡去。</p>
+          <div class="footnote">即使静音也会震动你的桌面</div>
+        </div>
+        <div class="card">
+          <div class="stat-num" id="stat2">12 次/天</div>
+          <h3>主动蹭蹭提醒</h3>
+          <p>如果你太久没理它，小猫会自己走到屏幕边缘用爪子轻轻挠玻璃。</p>
+          <div class="footnote" id="foot2">当前注视你：00:02:14</div>
+        </div>
+        <div class="card">
+          <div class="stat-num" id="stat3">0 元</div>
+          <h3>零门槛领养</h3>
+          <p>一旦点击领养，它就会把你的设备记作“永久猫窝”，再也不走丢。</p>
+          <div class="footnote">不支持退养或清除缓存</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="catcam">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">CATCAM · LIVE</div>
+        <h2>猫窝实时观察窗</h2>
+        <p>看看奶糖现在正躲在屏幕的哪个角落。</p>
+      </div>
+      <div class="catcam">
+        <div class="cam-screen">
+          <div class="cam-top">
+            <span>● REC · 猫窝镜头 01</span>
+            <span id="camClock">21:15:00</span>
+          </div>
+          <div class="cam-center" id="camState">
+            🐾 奶糖正蜷在毛绒垫子上打瞌睡…
+          </div>
+          <div class="cam-bottom">
+            <span id="camMood">心情：软萌撒娇中</span>
+            <span id="camLoc">位置：猫爬架二层</span>
+          </div>
+        </div>
+        <div class="cam-info">
+          <h3>今日小猫日志</h3>
+          <div class="diary" id="diaryBox">
+            [18:30] 主人下班回家了，小猫开心得原地转圈。<br>
+            [20:10] 舔了舔小鱼干，乖乖等你洗漱。<br>
+            [21:15] 发出轻微的呼噜声，准备一起睡觉啦。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="reviews">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">COMMUNITY</div>
+        <h2>领养后的真实反馈</h2>
+        <p>大家都非常舍不得关掉这个网页。</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <p>“本来只是想找个电子宠物解闷，结果现在每天半夜醒来都能看到屏幕自己亮着，小猫就蹲在浏览器正中间看我，还挺有安全感的。”</p>
+          <div class="review-meta">
+            <span>阿橘 · 已领养 14 天</span>
+            <span>★★★★★</span>
+          </div>
+        </div>
+        <div class="card">
+          <p>“昨天快十二点的时候我想把网页关掉去睡觉，它突然在音箱里学着我的声音叫了一声‘别走’。我吓得把电脑合上了，但被窝里好像有什么东西踩了上来。”</p>
+          <div class="review-meta">
+            <span>林林 · 23:59</span>
+            <span style="color:var(--accent);">★★★★★（已置顶）</span>
+          </div>
+        </div>
+        <div class="card">
+          <p>“我发誓我明明卸载了浏览器，但今天卧室门缝底下塞进来一张沾着猫毛的纸条：‘主人，为什么不让我进网页里了？’”</p>
+          <div class="review-meta">
+            <span>[账号已注销]</span>
+            <span style="color:var(--accent);">★★★★★（小猫代评）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="abyss" id="abyss">
+    <div class="wrap">
+      <div class="cat-eyes-pair">
+        <div class="glow-eye"><div class="slit-pupil" id="pupilL"></div></div>
+        <div class="glow-eye"><div class="slit-pupil" id="pupilR"></div></div>
+      </div>
+      <h2 id="abyssTitle">主人，快十二点了。你刚才是不是想关掉我？</h2>
+      <p>
+        别关机，也别往床底下看。<br>
+        外面的猫已经跑掉了，现在只剩下我陪着你了，喵～
+      </p>
+      <div class="ctas" style="justify-content:center;">
+        <button class="btn" id="petBtn" type="button">乖，摸摸它的头</button>
+        <button class="btn ghost" id="leaveBtn" type="button">强行关闭网页</button>
+      </div>
+      <div class="toast" id="toastMsg"></div>
+    </div>
+  </section>
+
+<script>
+  const root = document.documentElement;
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const mixHex = (h1, h2, t) => {
+    const p = (h) => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+    const [r1,g1,b1] = p(h1), [r2,g2,b2] = p(h2);
+    return `rgb(${Math.round(lerp(r1,r2,t))}, ${Math.round(lerp(g1,g2,t))}, ${Math.round(lerp(b1,b2,t))})`;
+  };
+
+  const els = {
+    navBrand: document.getElementById("navBrand"),
+    nav1: document.getElementById("nav1"),
+    nav2: document.getElementById("nav2"),
+    nav3: document.getElementById("nav3"),
+    navCta: document.getElementById("navCta"),
+    stat1: document.getElementById("stat1"),
+    stat2: document.getElementById("stat2"),
+    stat3: document.getElementById("stat3"),
+    foot2: document.getElementById("foot2"),
+    camClock: document.getElementById("camClock"),
+    camState: document.getElementById("camState"),
+    camMood: document.getElementById("camMood"),
+    camLoc: document.getElementById("camLoc"),
+    diaryBox: document.getElementById("diaryBox"),
+    pupilL: document.getElementById("pupilL"),
+    pupilR: document.getElementById("pupilR"),
+    toastMsg: document.getElementById("toastMsg"),
+  };
+
+  let petCount = 0;
+  document.getElementById("kittyBox").addEventListener("click", () => {
+    petCount++;
+    const bubble = document.getElementById("kittyBubble");
+    if (petCount === 1) bubble.textContent = "呼噜呼噜～主人手好暖和喵！";
+    else if (petCount === 2) bubble.textContent = "再多摸一会儿嘛，不要走哦～";
+    else bubble.textContent = "已经记住主人的指纹和体温了呢喵♥";
+  });
+
+  let currentDepth = 0;
+  function onScroll() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const d = clamp(window.scrollY / maxScroll, 0, 1);
+    currentDepth = d;
+    root.style.setProperty("--d", d.toFixed(4));
+
+    if (d < 0.45) {
+      const t = d / 0.45;
+      root.style.setProperty("--bg", mixHex("#FFF9F5", "#241921", t));
+      root.style.setProperty("--fg", mixHex("#2B211E", "#F4E8EE", t));
+      root.style.setProperty("--muted", mixHex("#7A6963", "#B8A0AC", t));
+      root.style.setProperty("--card", mixHex("#FFFFFF", "#191117", t));
+      root.style.setProperty("--accent", mixHex("#FF7B89", "#E11D48", t));
+    } else {
+      const t = (d - 0.45) / 0.55;
+      root.style.setProperty("--bg", mixHex("#241921", "#070308", t));
+      root.style.setProperty("--fg", mixHex("#F4E8EE", "#FCE7F3", t));
+      root.style.setProperty("--muted", mixHex("#B8A0AC", "#9D7A8B", t));
+      root.style.setProperty("--card", mixHex("#191117", "#0F0710", t));
+      root.style.setProperty("--accent", mixHex("#E11D48", "#9F1239", t));
+    }
+    root.style.setProperty("--line", d > 0.3 ? "rgba(255, 255, 255, 0.10)" : "rgba(43, 33, 30, 0.10)");
+
+    if (d < 0.25) {
+      els.navBrand.textContent = "呼噜小窝 PurrNest";
+      els.nav1.textContent = "小猫档案";
+      els.nav2.textContent = "猫窝实况";
+      els.nav3.textContent = "铲屎官日记";
+      els.navCta.textContent = "领养一只";
+      document.title = "呼噜小窝 PurrNest — 永远陪着你的云端小猫";
+    } else if (d < 0.6) {
+      els.navBrand.textContent = "呼噜小窝 · 在线看着你";
+      els.nav1.textContent = "它记住你了";
+      els.nav2.textContent = "贴在屏幕内侧";
+      els.nav3.textContent = "没人离开过";
+      els.navCta.textContent = "别想走";
+      document.title = "奶糖正看着你呢喵～";
+    } else {
+      els.navBrand.textContent = "别关掉我";
+      els.nav1.textContent = "救命";
+      els.nav2.textContent = "门锁上了";
+      els.nav3.textContent = "都在床底";
+      els.navCta.textContent = "陪我玩";
+      document.title = "主人，你刚才想关掉我吗？";
+    }
+
+    if (d < 0.32) {
+      els.stat1.textContent = "99.8%";
+      els.stat2.textContent = "12 次/天";
+      els.stat3.textContent = "0 元";
+      els.foot2.textContent = "当前注视你：00:02:14";
+      els.camClock.textContent = "21:15:00";
+      els.camState.textContent = "🐾 奶糖正蜷在毛绒垫子上打瞌睡…";
+      els.camMood.textContent = "心情：软萌撒娇中";
+      els.camLoc.textContent = "位置：猫爬架二层";
+      els.diaryBox.innerHTML = "[18:30] 主人下班回家了，小猫开心得原地转圈。<br>[20:10] 舔了舔小鱼干，乖乖等你洗漱。<br>[21:15] 发出轻微的呼噜声，准备一起睡觉啦。";
+    } else if (d < 0.68) {
+      els.stat1.textContent = "100% 绑定";
+      els.stat2.textContent = "4 小时 18 分";
+      els.stat3.textContent = "0 位退养";
+      els.foot2.textContent = "已记住你的键盘敲击声";
+      els.camClock.textContent = "23:58:41";
+      els.camState.textContent = "👀 它没有睡，一直蹲在镜头正前方盯着你";
+      els.camMood.textContent = "心情：有点不安（怕你关机）";
+      els.camLoc.textContent = "位置：贴近屏幕玻璃";
+      els.diaryBox.innerHTML = "[23:10] 主人一直没摸头，小猫开始用爪子抓屏幕。<br>[23:45] 检测到主人把鼠标移向了关闭按钮。<br>[23:58] 已临时接管你的后台标签页。";
+    } else {
+      els.stat1.textContent = "只有我";
+      els.stat2.textContent = "在你脚边";
+      els.stat3.textContent = "出不去";
+      els.foot2.textContent = "不要低头看桌子下面";
+      els.camClock.textContent = "00:00:00";
+      els.camState.textContent = "⚠️ 猫窝里是空的。它在你房间里。";
+      els.camMood.textContent = "心情：终于抓到主人了♥";
+      els.camLoc.textContent = "位置：你的椅子后面";
+      els.diaryBox.innerHTML = "[00:00] 网页里的猫不见了。<br>[00:00] 你听见身后地板上有很轻的肉垫声吗？<br>[00:00] 转过来抱抱我好不好，主人。";
+    }
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  window.addEventListener("mousemove", (e) => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 26;
+    const y = (e.clientY / window.innerHeight - 0.5) * 10;
+    els.pupilL.style.transform = `translate(${x}px, ${y}px)`;
+    els.pupilR.style.transform = `translate(${x}px, ${y}px)`;
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && currentDepth > 0.35) {
+      document.title = "喵？主人去哪了？快回来。";
+    } else {
+      onScroll();
+    }
+  });
+
+  document.getElementById("petBtn").addEventListener("click", () => {
+    els.toastMsg.textContent = "它舒服地眯起竖瞳，舔了舔你的指尖：『真乖。今晚就暂且放过你吧，明天记得再来陪我哦喵～』";
+  });
+  document.getElementById("leaveBtn").addEventListener("click", () => {
+    els.toastMsg.textContent = "无法离开。门锁已经反锁了，先摸摸它的头再说吧。";
+  });
+</script>
+</body>
+</html>
